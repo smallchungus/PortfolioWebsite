@@ -56,9 +56,12 @@ export const ProjectSchema = z.object({
     .object({
       github: z.string().url().optional(),
       live: z.string().url().optional(),
-      contract: z.string().url().optional()
+      contract: z.string().url().optional(),
+      writeup: z.string().optional()
     })
     .optional(),
+  image: z.string().optional(),
+  imageAlt: z.string().optional(),
   featured: z.boolean().optional()
 })
 
@@ -67,7 +70,9 @@ export const ExperienceSchema = z.object({
   id: z.string(),
   title: z.string(),
   company: z.string(),
-  description: z.string(),
+  // Non-empty on purpose: a sync that lost the bullets fails validation, and
+  // the build falls back to fallback-content.json instead of shipping blanks.
+  description: z.string().min(1),
   duration: z.string(),
   technologies: z.array(z.string())
 })

@@ -39,7 +39,7 @@ src/
 │   ├── Hero.tsx       # Landing page hero section
 │   └── Resume.tsx     # Interactive resume modal
 ├── sections/          # Page sections (single-page app)
-│   ├── Hero.tsx       # Hero section with typing animation
+│   ├── Hero.tsx       # Hero section (name, role, summary, contact links)
 │   └── Projects.tsx   # Project showcase with bento grid
 ├── tests/             # Test-driven development suite
 │   ├── sections/      # Section component tests

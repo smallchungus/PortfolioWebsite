@@ -116,15 +116,15 @@ export function transformToPortfolioContent(
         title: siteConfigItem.description.split('\n')[0] || siteConfigItem.title,
         description: siteConfigItem.description,
         url: siteConfigItem.url || 'https://willchennn.com',
-        ogImage: `${siteConfigItem.url || 'https://willchennn.com'}/og-image.jpg`,
+        ogImage: `${siteConfigItem.url || 'https://willchennn.com'}/og-image.png`,
         creator: siteConfigItem.company || '@willchennn'
       }
     : {
         name: 'Will Chen',
-        title: 'Will Chen - Software Engineer',
-        description: 'Software Engineer',
+        title: 'Will Chen - Data Platform Engineer',
+        description: 'Data Platform Engineer',
         url: 'https://willchennn.com',
-        ogImage: 'https://willchennn.com/og-image.jpg',
+        ogImage: 'https://willchennn.com/og-image.png',
         creator: '@willchennn'
       }
 
@@ -138,13 +138,13 @@ export function transformToPortfolioContent(
         github:
           contactItem.tags.find((t) => t.includes('github')) ||
           'https://github.com/smallchungus',
-        location: contactItem.company || 'Newark, NJ'
+        location: contactItem.company || 'Jersey City, NJ'
       }
     : {
         email: 'wchen1396@gmail.com',
         linkedin: 'https://linkedin.com/in/willchenn',
         github: 'https://github.com/smallchungus',
-        location: 'Newark, NJ'
+        location: 'Jersey City, NJ'
       }
 
   // Transform skills - group by title (category name)
@@ -204,10 +204,9 @@ export function transformToPortfolioContent(
         description: heroItem.impact || ''
       }
     : {
-        roles: ['Software Engineer', 'Data Engineer', 'MS CS @ ASU'],
-        techStack: ['Python', 'Go', 'SQL', 'AWS', 'Docker', 'Kubernetes'],
-        description:
-          'Building production-grade ETL pipelines and distributed systems. Passionate about data infrastructure, cloud-native tooling, and reliable engineering at scale.'
+        roles: ['Data Platform Engineer'],
+        techStack: ['Python', 'SQL', 'AWS'],
+        description: ''
       }
 
   return {

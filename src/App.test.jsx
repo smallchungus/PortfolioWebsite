@@ -1,37 +1,16 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
 import App from './App'
 
-describe('App Dark Mode', () => {
-  beforeEach(() => {
-    // Clear all classes before each test
-    document.documentElement.className = ''
-    document.body.className = ''
-  })
-
-  afterEach(() => {
-    cleanup()
-    document.documentElement.className = ''
-    document.body.className = ''
-  })
-
-  it('applies dark background to entire viewport', () => {
-    document.documentElement.classList.add('dark')
+describe('App', () => {
+  it('orders the page for a recruiter skim: experience, projects, skills, contact', () => {
     render(<App />)
-    
-    const main = screen.getByRole('main')
-    expect(main).toHaveClass('dark:bg-gray-900')
-    expect(main).toHaveClass('min-h-screen')
+    const ids = [...screen.getByRole('main').querySelectorAll('section[id]')].map((s) => s.id)
+    expect(ids).toEqual(['experience', 'projects', 'skills', 'contact'])
   })
 
-  it('covers full viewport height without white gaps', () => {
-    document.documentElement.classList.add('dark')
+  it('has exactly one page heading', () => {
     render(<App />)
-    
-    const main = screen.getByRole('main')
-    // Should have min-h-screen to cover full viewport
-    expect(main).toHaveClass('min-h-screen')
-    // Should have dark background
-    expect(main).toHaveClass('dark:bg-gray-900')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 })
