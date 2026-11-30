@@ -6,48 +6,60 @@
 <title>Every pod was green and nothing worked — DistTaskQueue</title>
 <meta name="description" content="A hand-rolled distributed task queue in Go (Redis + Postgres + k3s) that backs up my Gmail to Drive as PDFs — and the production incidents it taught me.">
 <link rel="icon" href="/favicon-dark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<!-- Same theme rule as the main site: a stored choice wins, else the system setting. -->
+<script>
+  (function () {
+    var stored = localStorage.getItem('theme')
+    var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    document.documentElement.classList.toggle('dark', dark)
+  })()
+</script>
 <style>
+  /* Tokens mirror the main site (Tailwind zinc + blue-600/400). */
   :root {
-    --bg: #ffffff; --ink: #1a1a1a; --muted: #595959; --line: #e4e4e4;
-    --accent: #2a5db0; --surface: #f6f6f4; --good: #2f7d4f;
+    --bg: #ffffff; --ink: #18181b; --muted: #52525b; --line: #e4e4e7;
+    --accent: #2563eb; --surface: #fafafa; --good: #047857;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121212; --ink: #e8e8e6; --muted: #a3a3a0; --line: #2c2c2c;
-      --accent: #7aa7e8; --surface: #1c1c1c; --good: #7cc79a;
-    }
+  html.dark {
+    --bg: #09090b; --ink: #f4f4f5; --muted: #a1a1aa; --line: #27272a;
+    --accent: #60a5fa; --surface: #18181b; --good: #34d399;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font: 17px/1.65 Geist, ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-  h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0.5rem 0 0.75rem; }
-  h2 { font-size: 1.3rem; letter-spacing: -0.01em; margin: 2.5rem 0 0.75rem; }
+  h1 { font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; margin: 0.5rem 0 0.75rem; }
+  h2 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; margin: 2.5rem 0 0.75rem; }
   p { margin: 0 0 1rem; }
-  a { color: var(--accent); }
-  .kicker { color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  a { color: var(--accent); text-underline-offset: 4px; }
+  .kicker { color: var(--muted); font: 0.85rem "Geist Mono", ui-monospace, monospace; }
   .sub { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
   .ctas { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.25rem 0 0.5rem; }
   .btn {
     display: inline-block; padding: 0.55rem 1rem; border-radius: 8px;
     border: 1px solid var(--line); text-decoration: none; color: var(--ink);
-    font-weight: 600; font-size: 0.95rem;
+    font-weight: 500; font-size: 0.9rem;
   }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .numbers {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
     gap: 0.75rem; margin: 2rem 0; padding: 0; list-style: none;
   }
   .numbers li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; }
   .numbers b { display: block; font-size: 1.25rem; letter-spacing: -0.01em; }
-  .numbers span { color: var(--muted); font-size: 0.85rem; }
+  .numbers span { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
   pre {
     background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
     padding: 1rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.5;
   }
-  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  code { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
   figure { margin: 1.5rem 0; }
   figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
   figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }

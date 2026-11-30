@@ -1,11 +1,14 @@
 name: Sync from Resume
 
-# Auto-sync Notion content from the latest main.tex in the resume repo.
+# Sync Notion content from the latest main.tex in the resume repo.
 # Triggered by:
+#   - Repository dispatch (repository_dispatch type=resume-updated), fired by
+#     the resume repo's trigger-portfolio-sync.yml on every push to its main
 #   - Manual dispatch (workflow_dispatch)
-#   - Repository dispatch (repository_dispatch type=resume-updated) —
-#     fired by a one-line workflow in the resume repo if you want push-time sync
-#   - Every 30 minutes (schedule) as a safety net
+#
+# Deliberately no `schedule` trigger. GitHub disables scheduled workflows
+# after 60 days without repository activity, which takes the dispatch
+# triggers down with it: that silently stopped this sync in October 2026.
 #
 # Requires these secrets in repo Settings → Secrets and variables → Actions:
 #   NOTION_API_KEY           internal integration token from notion.so/my-integrations
@@ -22,10 +25,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [resume-updated]
-  schedule:
-    # Every 30 minutes as a safety net for when the push-triggered
-    # repository_dispatch from the resume repo doesn't fire for any reason.
-    - cron: '*/30 * * * *'
 
 jobs:
   sync:
@@ -35,12 +34,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies

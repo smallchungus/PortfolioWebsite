@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 /**
  * Auto-sync entry point: fetch the latest main.tex from the resume repo,
- * parse it, and replace the Notion database contents. Runs in CI on a
- * schedule and on repository_dispatch events.
+ * parse it, and replace the Notion database contents. Runs in CI when the
+ * resume repo pushes (repository_dispatch) or on manual dispatch.
  *
  * Env vars required:
  *   NOTION_API_KEY
