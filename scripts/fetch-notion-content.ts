@@ -61,7 +61,7 @@ async function fetchNotionContent() {
     const validated = PortfolioContentSchema.safeParse(portfolioContent)
 
     if (!validated.success) {
-      console.error('Content validation failed:', validated.error.errors)
+      console.error('Content validation failed:', validated.error.issues)
       console.log('Using fallback content due to validation errors.')
       return copyFallbackContent()
     }
