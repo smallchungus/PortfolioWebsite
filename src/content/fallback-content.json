@@ -1,127 +1,105 @@
 {
   "siteConfig": {
     "name": "Will Chen",
-    "title": "Will Chen - Software Engineer",
-    "description": "Software Engineer / Data Engineer",
+    "title": "Will Chen - Data Platform Engineer",
+    "description": "Data Platform Engineer",
     "url": "https://willchennn.com",
-    "ogImage": "https://willchennn.com/og-image.jpg",
+    "ogImage": "https://willchennn.com/og-image.png",
     "creator": "@willchennn"
   },
   "contact": {
     "email": "wchen1396@gmail.com",
     "linkedin": "https://linkedin.com/in/willchenn",
     "github": "https://github.com/smallchungus",
-    "location": "Newark, NJ"
+    "location": "Jersey City, NJ"
   },
   "skills": {
     "Languages & Databases": [
       "Python",
-      "Go",
       "SQL",
       "JavaScript",
       "TypeScript",
-      "PostgreSQL",
       "Redis",
       "Amazon Redshift"
     ],
     "Cloud & Infrastructure": [
       "AWS Glue",
-      "AWS Lambda",
+      "Lambda",
       "Step Functions",
       "S3",
-      "Docker",
-      "Kubernetes",
+      "Athena",
+      "ECS Fargate",
+      "IAM",
+      "Terraform",
+      "FastAPI",
+      "Kafka",
       "GitHub Actions",
-      "Datadog",
-      "Bash"
-    ],
-    "Tooling & Practices": [
-      "CI/CD",
-      "Distributed Systems",
-      "REST APIs",
-      "Observability",
-      "AI-assisted Development",
-      "Technical Documentation"
+      "Datadog"
     ]
   },
-  "projects": [
-    {
-      "id": "de-distributed-task-queue",
-      "title": "Distributed Task Queue",
-      "description": "Distributed task queue in Go using Redis lists with BLPOP for blocking dequeue; processes 5K jobs across 4 workers in ~10 seconds. Worker and scheduler written from scratch instead of pulling in Celery to learn Go concurrency and Redis internals.",
-      "technologies": ["Go", "Redis", "PostgreSQL", "Docker", "Kubernetes", "GitHub Actions"],
-      "impact": "Worker crashes handled by 5-second Redis heartbeat; jobs from workers silent for 30+ seconds get requeued by a sweeper (at-least-once delivery without a separate broker). Containerized with Docker, deployed to Kubernetes with HPA on queue depth, CI/CD via GitHub Actions.",
-      "links": {
-        "live": "https://willchennn.com/projects/disttaskqueue.html"
-      },
-      "featured": true
-    },
-    {
-      "id": "de-portfolio-website",
-      "title": "Portfolio Website",
-      "description": "Modern, minimal portfolio with dark mode, Notion CMS integration, and 95+ Lighthouse score. Built with TDD practices and Notion-powered content management.",
-      "technologies": ["React", "TypeScript", "Tailwind CSS", "Vite"],
-      "links": {
-        "github": "https://github.com/smallchungus/PortfolioWebsite"
-      },
-      "featured": true
-    }
-  ],
+  "projects": [],
   "experience": [
     {
-      "id": "de-viatrie",
-      "title": "Data Engineer (Federal Contract)",
+      "id": "experience-rutgers-university",
+      "title": "Research Software Engineer",
+      "company": "Rutgers University",
+      "description": "**EURI AI Assistant:** natural-language-to-SQL and RAG chatbot over AWS Athena, adopted by 20 teams (500-1,000 internal users), retrieving EiMP documentation across datasets with 1,000,000,000+ PII-bearing healthcare rows\n**Production API:** 5 FastAPI endpoints (health checks, SQL generation, cost estimation, reviewed execution, query statistics), deployed on AWS ECS Fargate behind an ALB\n**Testing and Reliability:** 127 unit tests + 84 nonproduction integration tests (auth, validation, SQL injection, prompt injection, PII enforcement, cost estimation, Athena execution)\n**Security Guardrails:** bearer-token auth, team-based PII tiers, sqlglot validation, read-only SQL enforcement, prompt sanitization, pre-execution cost checks\n**EiMP Data Quality:** identity quality across 125+ source systems (SSN, DOB, names, phones, emails, MBI, MRN/OID, overmerge patterns) over 1,000,000,000+ rows\n**Identity Linkage:** resolved EID and HealthSafe ID relationships for 23,000,000 ISEC member records via S3 and Athena joins\n**High-Volume Validation:** analyzed a 127,000,000-record Death Master File feed, validating ~97,800,000 SSN-only and 2,600,000 SSN-and-DOB matches\n**Distributed Identity Messaging:** contributed to SCEPTER and EiMP Kafka flows from 125+ source systems through compacted topics with 100+ partitions",
+      "duration": "August 2022 - Present",
+      "technologies": [
+        "RAG",
+        "AWS Athena",
+        "FastAPI",
+        "AWS ECS Fargate",
+        "S3",
+        "Kafka"
+      ]
+    },
+    {
+      "id": "experience-viatrie",
+      "title": "Data Platform Engineer (Federal Contract)",
       "company": "Viatrie",
-      "description": "Shipped 50+ end-to-end ETL pipelines from S3 to Amazon Redshift in Python and AWS Glue; owned 150+ pipelines serving USDA data consumers. Reusable templates cut new-feed onboarding time by 50%. Re-architected multi-step workflows with AWS Lambda and Step Functions to kill recurring Glue timeouts, cutting end-to-end runtime by 60%. Rebuilt the deploy path with GitHub Actions CI/CD, taking deploys from ~1 hour to ~10 minutes and eliminating unplanned schema rollbacks across 200+ tables in 3 environments. Fail-fast data quality checks caught 3 upstream schema changes over 6 months before bad data reached USDA analyst dashboards. Instrumented 150+ pipelines in Datadog with SLA tracking and volume anomaly alerts. Shipped self-serve Tableau dashboards and runbooks serving 100+ USDA users.",
+      "description": "**Scaled USDA analytics to 5,000-10,000 users** by building 50+ Python and AWS Glue ETL pipelines and operating 150+ production pipelines feeding finance, program, and executive dashboards\n**Enabled congressional budget submissions and decisions involving $100,000,000+** by delivering governed datasets to USDA billing, budget, finance, and program teams\n**Improved visibility into $1,000,000+ annual cloud spend** by powering dashboards that attributed usage, exposed cost drivers, and guided department-level budgeting\n**Cut pipeline runtime 60% and deployment time from 60 to 10 minutes** using AWS Lambda, Step Functions, partitioned Glue loads, Terraform, and GitHub Actions\n**Reduced new-feed onboarding time 50%** via reusable pipeline templates, validation patterns, and deployment standards across the 150+ pipeline platform\n**Protected production dashboards** with schema-drift and record-level validation that caught 3 upstream changes in 6 months\n**Improved reliability across 150+ pipelines and 3 environments** with Datadog SLA monitoring, anomaly alerts, IAM controls, and on-call runbooks\n**Enabled self-service operations for 100+ internal users** through audit-ready runbooks and platform documentation",
       "duration": "April 2024 - March 2026",
       "technologies": [
         "Python",
         "AWS Glue",
         "AWS Lambda",
         "Step Functions",
-        "Amazon Redshift",
-        "S3",
-        "Datadog",
-        "Tableau",
-        "GitHub Actions"
+        "Terraform",
+        "GitHub Actions",
+        "Datadog"
       ]
-    },
-    {
-      "id": "de-rutgers-lab",
-      "title": "Research Software Engineer",
-      "company": "Rutgers Chlamydia Lab",
-      "description": "Lifted unknown protein classification accuracy from ~70% to 89% by training scikit-learn ensemble models on mass-spectrometry data; serves 10-30 researchers, scientists, and doctors across 10+ collaborating labs in bacterial sample analysis. Cut 2+ hours of daily manual work by scripting instrument data processing in Python. Kept the 5TB research database intact with automated weekly backups and upload validation that catches corrupted writes before downstream analysis.",
-      "duration": "August 2022 - Present",
-      "technologies": ["Python", "scikit-learn", "Machine Learning", "Mass Spectrometry"]
-    },
-    {
-      "id": "de-isaac-lab",
-      "title": "Open Source Contributor",
-      "company": "Isaac Lab (NVIDIA)",
-      "description": "Contribute to Isaac Lab, NVIDIA's open-source GPU-accelerated framework for reinforcement learning and imitation learning across multiple robot embodiments. Build modular Python simulation environments for manipulator and AMR tasks in PhysX.",
-      "duration": "January 2024 - Present",
-      "technologies": ["Python", "Reinforcement Learning", "PhysX", "Simulation"]
     }
   ],
   "education": [
     {
-      "id": "edu-gatech",
-      "degree": "Master of Science in Analytics",
+      "id": "education-georgia-institute-of-technology",
+      "degree": "Master of Science in Analytics (Data Science)",
       "institution": "Georgia Institute of Technology",
-      "status": "Current Student",
-      "duration": "January 2026 - Present"
+      "status": "GPA 4.00",
+      "duration": "January 2026 - May 2027"
     },
     {
-      "id": "edu-rutgers",
+      "id": "education-rutgers-university",
       "degree": "Bachelor of Arts in Computer Science and Psychology",
       "institution": "Rutgers University",
       "status": "GPA 3.44",
-      "duration": "Graduated May 2021"
+      "duration": "May 2021"
     }
   ],
   "hero": {
-    "roles": ["Software Engineer", "Data Engineer", "MS Analytics @ Georgia Tech"],
-    "techStack": ["Python", "Go", "SQL", "AWS", "Docker", "Kubernetes"],
-    "description": "Building production-grade ETL pipelines and distributed systems. Passionate about data infrastructure, cloud-native tooling, and reliable engineering at scale."
+    "roles": [
+      "Data Platform Engineer",
+      "MS Analytics (Data Science) @ Georgia Tech"
+    ],
+    "techStack": [
+      "Python",
+      "SQL",
+      "AWS",
+      "Kafka",
+      "Terraform",
+      "FastAPI"
+    ],
+    "description": "I build and run the data platforms analytics teams depend on: 150+ production pipelines behind USDA budget and finance dashboards, runtimes cut 60%, and a natural-language-to-SQL assistant adopted by 20 teams."
   }
 }

@@ -4,7 +4,7 @@
  *
  * Produces ContentRow entries matching the Notion seed shape used by
  * setup-notion-database.ts. Relies on the template's fixed commands
- * (\resumeSubheading, \resumeItem, \resumeProjectHeading) rather than
+ * (\resumeSubheading, \resumeItem) rather than
  * trying to parse arbitrary LaTeX. If the template changes
  * structurally, this parser needs to be updated.
  */
@@ -87,7 +87,13 @@ const KNOWN_TAGS = [
   'Grafana',
   'Azure DevOps',
   'CI/CD',
-  'ETL'
+  'ETL',
+  'AWS Athena',
+  'Athena',
+  'AWS ECS Fargate',
+  'FastAPI',
+  'Terraform',
+  'RAG'
 ]
 
 // ---------------------------------------------------------------------------
@@ -140,10 +146,9 @@ function cleanLatex(text: string): string {
     // \href{url}{text} — keep the visible text
     .replace(/\\href\{[^{}]*\}\{([^{}]*)\}/g, '$1')
     // Common escape sequences
-    .replace(/\\textasciitilde/g, '~')
+    .replace(/\\textasciitilde|\\char`\\~/g, '~')
     .replace(/\\&/g, '&')
     .replace(/\\%/g, '%')
-    .replace(/\\\$/g, '$')
     .replace(/\\_/g, '_')
     .replace(/\\#/g, '#')
     // LaTeX dashes: `--` is an en-dash, `---` em-dash. Normalize to hyphen.
@@ -151,8 +156,9 @@ function cleanLatex(text: string): string {
     .replace(/--/g, '-')
     // LaTeX line breaks and stretch
     .replace(/\\\\/g, ' ')
-    .replace(/\$\|\$/g, '|')
-    .replace(/\$/g, '')
+    // Math-mode dollars go; an escaped \$ is a real currency sign and stays.
+    .replace(/(?<!\\)\$/g, '')
+    .replace(/\\\$/g, '$')
     // Collapse whitespace
     .replace(/\s+/g, ' ')
     .trim()
@@ -179,7 +185,7 @@ function getSection(tex: string, name: string): string | null {
 
 interface ParsedSubheading {
   args: string[] // length 4: [institution/company, location, degree/role, duration]
-  items: Array<{ label: string; text: string }>
+  items: string[]
   /** Raw body between this subheading and the next — used for tag extraction. */
   rawBody: string
 }
@@ -214,65 +220,37 @@ function parseSubheadings(sectionBody: string): ParsedSubheading[] {
   return results
 }
 
-function parseItems(body: string): Array<{ label: string; text: string }> {
-  const items: Array<{ label: string; text: string }> = []
+/**
+ * Each bullet becomes one line. A bold lead-in is kept as a `**lead**`
+ * prefix, which the site renders in bold. Handles both template shapes:
+ *   \resumeItem{\textbf{Lead:} rest}   (current, one argument)
+ *   \resumeItem{Label}{rest}           (older, two arguments)
+ */
+function parseItems(body: string): string[] {
+  const items: string[] = []
   // Match \resumeItem but NOT \resumeItemListStart/End.
   const itemRe = /\\resumeItem(?!ListStart|ListEnd)\b/g
   for (const match of body.matchAll(itemRe)) {
-    let argPos = (match.index ?? 0) + match[0].length
-    argPos = skipWhitespace(body, argPos)
-    const labelExtract = extractBalancedBraces(body, argPos)
-    if (!labelExtract) continue
-    argPos = skipWhitespace(body, labelExtract.end + 1)
-    const textExtract = extractBalancedBraces(body, argPos)
-    if (!textExtract) continue
-    items.push({
-      label: cleanLatex(labelExtract.content),
-      text: cleanLatex(textExtract.content)
-    })
+    const argPos = skipWhitespace(body, (match.index ?? 0) + match[0].length)
+    const first = extractBalancedBraces(body, argPos)
+    if (!first) continue
+    const second = extractBalancedBraces(body, skipWhitespace(body, first.end + 1))
+    if (second) {
+      items.push(`**${cleanLatex(first.content)}:** ${cleanLatex(second.content)}`)
+      continue
+    }
+
+    const content = first.content.trim()
+    const lead = content.startsWith('\\textbf')
+      ? extractBalancedBraces(content, '\\textbf'.length)
+      : null
+    items.push(
+      lead
+        ? `**${cleanLatex(lead.content)}** ${cleanLatex(content.substring(lead.end + 1))}`
+        : cleanLatex(content)
+    )
   }
   return items
-}
-
-interface ParsedProject {
-  title: string
-  techStack: string
-  items: Array<{ label: string; text: string }>
-  rawBody: string
-}
-
-function parseProjects(sectionBody: string): ParsedProject[] {
-  const results: ParsedProject[] = []
-  const headingRe = /\\resumeProjectHeading\b/g
-  const matches = Array.from(sectionBody.matchAll(headingRe))
-
-  for (let i = 0; i < matches.length; i++) {
-    const match = matches[i]
-    const cmdEnd = (match.index ?? 0) + match[0].length
-    let argPos = skipWhitespace(sectionBody, cmdEnd)
-
-    const firstArg = extractBalancedBraces(sectionBody, argPos)
-    if (!firstArg) continue
-    argPos = skipWhitespace(sectionBody, firstArg.end + 1)
-    const secondArg = extractBalancedBraces(sectionBody, argPos)
-    // Second arg might be empty `{}`, we just need to advance past it.
-    argPos = secondArg ? secondArg.end + 1 : argPos
-
-    // firstArg looks like: \textbf{Title} $|$ \emph{tech, stack, here}
-    const raw = firstArg.content
-    const titleMatch = /\\textbf\{([^{}]*)\}/.exec(raw)
-    const techMatch = /\\emph\{([^{}]*)\}/.exec(raw)
-    const title = titleMatch ? cleanLatex(titleMatch[1]) : cleanLatex(raw)
-    const techStack = techMatch ? cleanLatex(techMatch[1]) : ''
-
-    const nextStart =
-      i + 1 < matches.length ? matches[i + 1].index! : sectionBody.length
-    const blockBody = sectionBody.substring(argPos, nextStart)
-    const items = parseItems(blockBody)
-
-    results.push({ title, techStack, items, rawBody: blockBody })
-  }
-  return results
 }
 
 /**
@@ -284,7 +262,8 @@ function extractTags(rawBody: string): string[] {
   const seen = new Set<string>()
   const ordered: string[] = []
   for (const match of boldMatches) {
-    const value = cleanLatex(match[1])
+    // "50+ Python" / "5 FastAPI" count as the tool they name.
+    const value = cleanLatex(match[1]).replace(/^[\d,+]+\s+/, '')
     const hit = KNOWN_TAGS.find(
       (t) => t === value || t.toLowerCase() === value.toLowerCase()
     )
@@ -380,16 +359,49 @@ function shortEduLabel(row: ContentRow): string {
 // Top-level
 // ---------------------------------------------------------------------------
 
-export function parseResumeTex(tex: string): ContentRow[] {
-  const rows: ContentRow[] = []
+/**
+ * The title line is the bold line between the name and the contact line:
+ * "\textbf{Data Platform Engineer}" or "\textbf{Software Engineer $|$ Data Engineer}".
+ * Bold text after the first \small (work authorization etc.) is not a title.
+ */
+function parseHeaderRoles(tex: string): string[] {
+  const block = /\\begin\{center\}([\s\S]*?)\\end\{center\}/.exec(tex)?.[1] ?? ''
+  const header = block.split('\\small')[0]
+  for (const match of header.matchAll(/\\textbf(?=\{)/g)) {
+    const bold = extractBalancedBraces(header, match.index + match[0].length)
+    if (!bold || /\\Huge|\\scshape/.test(bold.content)) continue // the name
+    return bold.content
+      .split('$|$')
+      .map(cleanLatex)
+      .filter(Boolean)
+  }
+  return []
+}
 
-  // Parse title line "\textbf{... Software Engineer $|$ Data Engineer}"
-  const roleHeaderMatch = /\\textbf\{\s*([^{}]*\$\|\$[^{}]*)\s*\}/.exec(tex)
-  const roleRaw = roleHeaderMatch ? cleanLatex(roleHeaderMatch[1]) : ''
-  const heroRoles = roleRaw
-    .split('|')
-    .map((s) => s.trim())
-    .filter(Boolean)
+/** True for "… - Present" or a range whose end date is still in the future. */
+function isOngoing(duration: string, now: Date): boolean {
+  if (/Present/i.test(duration)) return true
+  const end = Date.parse(duration.split('-').pop()!.trim())
+  return end > now.getTime()
+}
+
+/**
+ * Throws if the parse looks like a template mismatch rather than a real
+ * resume. Syncing such a result would blank the live site (it has before).
+ */
+export function assertSyncable(rows: ContentRow[]): void {
+  const experience = rows.filter((r) => r.section === 'experience')
+  if (experience.length === 0) throw new Error('Parsed no experience entries')
+  const empty = experience.find((r) => !r.description)
+  if (empty) throw new Error(`Parsed no bullets for "${empty.title}"`)
+  if (!rows.find((r) => r.section === 'hero')?.tags?.length) {
+    throw new Error('Parsed no role from the resume header')
+  }
+}
+
+export function parseResumeTex(tex: string, now = new Date()): ContentRow[] {
+  const rows: ContentRow[] = []
+  const heroRoles = parseHeaderRoles(tex)
 
   // EDUCATION
   const eduBody = getSection(tex, 'Education')
@@ -404,7 +416,7 @@ export function parseResumeTex(tex: string): ContentRow[] {
       if (gpaMatch) {
         status = `GPA ${gpaMatch[1]}`
         degree = degree.replace(gpaMatch[0], '').trim().replace(/,$/, '').trim()
-      } else if (/Present/i.test(s.args[3])) {
+      } else if (isOngoing(s.args[3], now)) {
         status = 'Current Student'
       }
       rows.push({
@@ -424,11 +436,8 @@ export function parseResumeTex(tex: string): ContentRow[] {
     const subs = parseSubheadings(expBody)
     subs.forEach((s, i) => {
       // args: [company, location, title, duration]
-      // Preserve bullet structure — each \resumeItem becomes a newline-separated
-      // entry like "Label: Text". The UI splits on newlines and renders <ul>.
-      const description = s.items
-        .map((it) => (it.label ? `${it.label}: ${it.text}` : it.text))
-        .join('\n')
+      // One \resumeItem per line; the UI splits on newlines and renders <ul>.
+      const description = s.items.join('\n')
       rows.push({
         title: s.args[2],
         section: 'experience',
@@ -438,43 +447,6 @@ export function parseResumeTex(tex: string): ContentRow[] {
         description,
         tags: extractTags(s.rawBody)
       })
-    })
-  }
-
-  // PROJECTS
-  const projBody = getSection(tex, 'Projects')
-  if (projBody) {
-    const projects = parseProjects(projBody)
-    projects.forEach((p, i) => {
-      // All items as newline-separated bullets (same as experience).
-      const description = p.items
-        .map((it) => (it.label ? `${it.label}: ${it.text}` : it.text))
-        .join('\n')
-      const techTags = p.techStack
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-      rows.push({
-        title: p.title,
-        section: 'projects',
-        order: 20 + i,
-        description,
-        tags: techTags.length > 0 ? techTags : extractTags(p.rawBody),
-        featured: true,
-        url: 'https://github.com/smallchungus'
-      })
-    })
-
-    // Add the portfolio itself as a second project (not in resume).
-    rows.push({
-      title: 'Portfolio Website',
-      section: 'projects',
-      order: 20 + projects.length,
-      description:
-        'Modern, minimal portfolio with dark mode, Notion CMS integration, and 95+ Lighthouse score. Built with TDD practices and Notion-powered content management.',
-      tags: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
-      url: 'https://github.com/smallchungus/PortfolioWebsite',
-      featured: true
     })
   }
 
@@ -494,7 +466,7 @@ export function parseResumeTex(tex: string): ContentRow[] {
 
   // HERO — constructed last so we can derive the current-school label from education.
   const firstEdu = rows.find(
-    (r) => r.section === 'education' && /Present/i.test(r.duration || '')
+    (r) => r.section === 'education' && isOngoing(r.duration || '', now)
   )
   const eduLabel = firstEdu ? shortEduLabel(firstEdu) : ''
 
@@ -502,10 +474,13 @@ export function parseResumeTex(tex: string): ContentRow[] {
     title: 'Hero',
     section: 'hero',
     order: 1,
-    description: 'Python, Go, SQL, AWS, Docker, Kubernetes',
-    tags: eduLabel ? [...heroRoles, eduLabel] : heroRoles,
+    description: 'Python, SQL, AWS, Kafka, Terraform, FastAPI',
+    // No role parsed → leave empty so assertSyncable rejects the sync.
+    tags: heroRoles.length && eduLabel ? [...heroRoles, eduLabel] : heroRoles,
+    // Site-only summary (the resume has no summary line). Keep the numbers in
+    // step with the resume bullets.
     impact:
-      'Building production-grade ETL pipelines and distributed systems. Passionate about data infrastructure, cloud-native tooling, and reliable engineering at scale.'
+      'I build and run the data platforms analytics teams depend on: 150+ production pipelines behind USDA budget and finance dashboards, runtimes cut 60%, and a natural-language-to-SQL assistant adopted by 20 teams.'
   })
 
   return rows

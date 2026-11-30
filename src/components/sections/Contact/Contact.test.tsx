@@ -1,149 +1,35 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { Contact } from './Contact'
+import { contactInfo, RESUME_PATH } from '@/content'
 
-describe('Contact Section', () => {
-  it('renders contact heading', () => {
+describe('Contact', () => {
+  it('is a labelled section the nav can link to', () => {
     render(<Contact />)
-    const heading = screen.getByRole('heading', { name: /let's connect/i })
-    expect(heading).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /contact/i })).toHaveAttribute('id', 'contact')
   })
 
-  it('displays seeking opportunities message', () => {
+  it('says what kind of roles Will is open to', () => {
     render(<Contact />)
-    expect(screen.getByText(/open to new/i)).toBeInTheDocument()
-    expect(screen.getByText(/data engineering/i)).toBeInTheDocument()
+    expect(screen.getByText(/open to .* roles/i)).toBeInTheDocument()
   })
 
-  it('displays contact links with correct href attributes', () => {
+  it('offers the contact form', () => {
     render(<Contact />)
-    
-    const emailLink = screen.getByLabelText('Email Will Chen')
-    expect(emailLink).toHaveAttribute('href', 'mailto:wchen1396@gmail.com')
-    
-    const linkedinLink = screen.getByLabelText('LinkedIn Profile')
-    expect(linkedinLink).toHaveAttribute('href', 'https://linkedin.com/in/willchenn')
-    
-    const githubLink = screen.getByLabelText('GitHub Profile')
-    expect(githubLink).toHaveAttribute('href', 'https://github.com/smallchungus')
+    expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    expect(screen.getByLabelText('Message')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /send message/i })).toBeInTheDocument()
   })
 
-  it('has view resume button with correct href', () => {
+  it('offers direct links as an alternative to the form', () => {
     render(<Contact />)
-    const resumeBtn = screen.getByText(/view resume/i)
-    const href = resumeBtn.getAttribute('href') || ''
-    expect(href).toBe('/WillChen_Resume.pdf')
-    expect(resumeBtn).toHaveAttribute('target', '_blank')
-    expect(resumeBtn).toHaveAttribute('rel', 'noopener noreferrer')
-  })
-
-  it('has proper accessibility attributes', () => {
-    render(<Contact />)
-    
-    const section = screen.getByRole('region', { name: /contact/i })
-    expect(section).toBeInTheDocument()
-    
-    // Check aria-labels for social links
-    expect(screen.getByLabelText('Email Will Chen')).toBeInTheDocument()
-    expect(screen.getByLabelText('LinkedIn Profile')).toBeInTheDocument() 
-    expect(screen.getByLabelText('GitHub Profile')).toBeInTheDocument()
-  })
-
-  it('applies correct CSS classes for styling', () => {
-    render(<Contact />)
-    const section = screen.getByRole('region', { name: /contact/i })
-    expect(section).toHaveClass('py-20', 'bg-white')
-  })
-
-  it('has proper link hover states', () => {
-    render(<Contact />)
-    const emailLink = screen.getByLabelText('Email Will Chen')
-    expect(emailLink).toHaveClass('hover:bg-gray-200')
-    
-    const resumeBtn = screen.getByText(/view resume/i)
-    expect(resumeBtn).toHaveClass('hover:bg-blue-700')
-  })
-
-  describe('Dark Mode Support', () => {
-    beforeEach(() => {
-      document.documentElement.classList.add('dark')
-    })
-
-    afterEach(() => {
-      document.documentElement.classList.remove('dark')
-    })
-
-    it('applies dark mode to section background', () => {
-      render(<Contact />)
-      
-      const section = screen.getByRole('region', { name: /contact/i })
-      expect(section).toHaveClass('bg-white', 'dark:bg-gray-900')
-    })
-
-    it('applies dark mode to heading text', () => {
-      render(<Contact />)
-      
-      const heading = screen.getByRole('heading', { name: /let's connect/i })
-      expect(heading).toHaveClass('text-gray-900', 'dark:text-white')
-    })
-
-    it('applies dark mode to description text', () => {
-      render(<Contact />)
-      
-      const description = screen.getByText(/open to new/i)
-      expect(description).toHaveClass('text-gray-600', 'dark:text-gray-300')
-    })
-
-    it('applies dark mode to social media links', () => {
-      render(<Contact />)
-      
-      const emailLink = screen.getByLabelText('Email Will Chen')
-      const linkedinLink = screen.getByLabelText('LinkedIn Profile')
-      const githubLink = screen.getByLabelText('GitHub Profile')
-      
-      const socialLinks = [emailLink, linkedinLink, githubLink]
-      socialLinks.forEach(link => {
-        expect(link).toHaveClass('bg-gray-100', 'dark:bg-gray-800')
-        expect(link).toHaveClass('hover:bg-gray-200', 'dark:hover:bg-gray-700')
-        expect(link).toHaveClass('text-gray-600', 'dark:text-gray-300')
-      })
-    })
-
-    it('applies dark mode to download resume button', () => {
-      render(<Contact />)
-      
-      const resumeBtn = screen.getByText(/view resume/i)
-      expect(resumeBtn).toHaveClass('bg-blue-600', 'dark:bg-blue-700')
-      expect(resumeBtn).toHaveClass('hover:bg-blue-700', 'dark:hover:bg-blue-800')
-      expect(resumeBtn).toHaveClass('text-white')
-    })
-
-    it('maintains proper contrast in dark mode', () => {
-      render(<Contact />)
-      
-      // Text should have appropriate contrast
-      const heading = screen.getByRole('heading')
-      const description = screen.getByText(/open to new/i)
-      
-      expect(heading.className).toMatch(/dark:text-white/)
-      expect(description.className).toMatch(/dark:text-gray-300/)
-    })
-
-    it('preserves accessibility in dark mode', () => {
-      render(<Contact />)
-      
-      const section = screen.getByRole('region')
-      expect(section).toHaveAttribute('aria-label')
-      
-      const socialLinks = [
-        screen.getByLabelText('Email Will Chen'),
-        screen.getByLabelText('LinkedIn Profile'),
-        screen.getByLabelText('GitHub Profile')
-      ]
-      
-      socialLinks.forEach(link => {
-        expect(link).toHaveAttribute('aria-label')
-      })
-    })
+    expect(screen.getByRole('link', { name: /email/i })).toHaveAttribute(
+      'href',
+      `mailto:${contactInfo.email}`
+    )
+    expect(screen.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', contactInfo.linkedin)
+    expect(screen.getByRole('link', { name: /github/i })).toHaveAttribute('href', contactInfo.github)
+    expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute('href', RESUME_PATH)
   })
 })
