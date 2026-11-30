@@ -1,4 +1,4 @@
-# ADR-009: CI/CD Auto-merge Flow
+# ADR-016: CI/CD Auto-merge Flow
 
 **Date**: 2025-01-09
 **Status**: Accepted

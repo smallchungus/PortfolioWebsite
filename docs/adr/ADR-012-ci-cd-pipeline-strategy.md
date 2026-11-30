@@ -8,7 +8,7 @@ Need enterprise-grade continuous deployment pipeline for portfolio following FAA
 
 ## Decision
 Multi-stage GitHub Actions pipeline with Vercel deployment:
-- **Test Stage**: 68 tests (95%+ coverage), TypeScript validation, ESLint quality checks
+- **Test Stage**: Vitest suite with coverage report, TypeScript validation, ESLint quality checks
 - **Security Stage**: npm audit + audit-ci (moderate+ vulnerabilities blocked)  
 - **Performance Stage**: Lighthouse CI (Performance 90+, Accessibility 95+)
 - **Deploy Stage**: PR→Preview, dev→Staging, main→Production

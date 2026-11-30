@@ -1,4 +1,4 @@
-# ADR-001: Remove 3D Graphics for Minimal Design
+# ADR-007: Remove 3D Graphics for Minimal Design
 
 ## Status
 Accepted

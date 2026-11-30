@@ -1,101 +1,56 @@
-# Will Chen - Portfolio
+# willchennn.com
 
 [![Website](https://img.shields.io/website?url=https://willchennn.com&label=willchennn.com)](https://willchennn.com)
 [![Deployment](https://img.shields.io/github/deployments/smallchungus/PortfolioWebsite/production?label=deployment&logo=vercel)](https://github.com/smallchungus/PortfolioWebsite/deployments)
 [![CI/CD](https://github.com/smallchungus/PortfolioWebsite/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/smallchungus/PortfolioWebsite/actions)
-[![Coverage](https://codecov.io/gh/smallchungus/PortfolioWebsite/branch/main/graph/badge.svg)](https://codecov.io/gh/smallchungus/PortfolioWebsite)
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)](https://reactjs.org/)
-[![Vitest](https://img.shields.io/badge/Tested-Vitest-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Lighthouse](https://img.shields.io/badge/Lighthouse-95+-00C853?style=flat&logo=lighthouse&logoColor=white)](#)
+Source for my portfolio at [willchennn.com](https://willchennn.com). It is one prerendered page whose experience, skills and education are parsed from my LaTeX resume, so the site and the PDF cannot disagree.
 
-## 🚀 Deploy to Vercel
+## How content gets onto the page
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/smallchungus/PortfolioWebsite&env=VITE_PUBLIC_EMAIL,VITE_PUBLIC_GITHUB,VITE_PUBLIC_LINKEDIN&demo-title=Will%20Chen%20Portfolio&demo-description=Modern%202025%20portfolio%20with%20minimal%20brutalist%20design)
+1. I push `main.tex` to the [resume repo](https://github.com/smallchungus/WillChen_Resume03_09_DE). That repo sends a `repository_dispatch` here.
+2. **Sync from Resume** parses the LaTeX ([parse-resume-tex.ts](scripts/lib/parse-resume-tex.ts)) and rewrites a Notion database. It refuses to write if it parsed no bullets or no role, because a template change once blanked the live site that way.
+3. **Sync Resume PDF** compiles the PDF and commits it to `public/`.
+4. The build ([fetch-notion-content.ts](scripts/fetch-notion-content.ts)) reads the Notion rows and validates them with zod. If validation fails, it uses the content committed in [fallback-content.json](src/content/fallback-content.json).
+5. [prerender.ts](scripts/prerender.ts) renders the app to static HTML, which the browser then hydrates.
 
-Modern 2025 portfolio with minimal brutalist design, showcasing full-stack engineering skills through performance and accessibility.
+Projects are the exception. They are curated in [projects.ts](src/content/projects.ts) and do not depend on the resume.
 
-## Quick Start
+## Stack
+
+- React 18, TypeScript, Tailwind CSS 3
+- Vite 8, Vitest 5, React Testing Library
+- Vercel for hosting, analytics, and the contact form's edge function ([api/contact.ts](api/contact.ts), sent through Resend)
+- Notion as the content store between the resume and the build
+
+## Running it
 
 ```bash
-npm install && npm run dev    # Start development
-npm test                      # Run test suite  
-npm run build                 # Production build
+npm install
+npm run dev        # dev server
+npm test           # tests in watch mode
+npm run validate   # type check, lint, tests and build, as CI runs them
 ```
 
-## Tech Stack
+No credentials are needed locally. Without `NOTION_API_KEY` and `NOTION_DATABASE_ID` the build uses the committed fallback content. See [.env.local.example](.env.local.example) to build against Notion.
 
-- **Frontend**: React 18, TypeScript, Tailwind CSS
-- **Build**: Vite with HMR and optimized bundling  
-- **Testing**: Vitest, React Testing Library (80%+ coverage)
-- **Deploy**: Vercel with automatic previews
-`
-## Project Structure
+## Layout
 
-```
-src/
-├── components/         # Reusable UI components
-│   ├── Hero.tsx       # Landing page hero section
-│   └── Resume.tsx     # Interactive resume modal
-├── sections/          # Page sections (single-page app)
-│   ├── Hero.tsx       # Hero section (name, role, summary, contact links)
-│   └── Projects.tsx   # Project showcase with bento grid
-├── tests/             # Test-driven development suite
-│   ├── sections/      # Section component tests
-│   └── components/    # Reusable component tests
-├── hooks/             # Custom React hooks
-└── constants/         # Static data and configuration
+| Path                      | What lives there                                                               |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| `src/components/sections` | Hero, Experience, Projects, Skills, Contact                                    |
+| `src/components/common`   | Navigation, theme toggle, favicon, scroll progress                             |
+| `src/components/ui`       | Shared pieces: section wrapper, tag list, contact links, bullets, contact form |
+| `src/content`             | Synced content, fallback content, curated projects                             |
+| `src/lib/notion`          | Content schema and the Notion-to-content transform                             |
+| `scripts`                 | Resume parser, Notion sync, content fetch, prerender                           |
+| `api`                     | Contact form edge function                                                     |
+| `public/projects`         | Standalone project writeups                                                    |
 
-docs/
-├── adr/              # Architecture Decision Records (2025)
-├── SITEMAP.md        # Site structure and navigation
-├── TECHNICAL.md      # Performance specs and requirements  
-└── CONTRIBUTING.md   # Development workflow
-```
+## Branches and deploys
 
-## 2025 Architecture Highlights
+Work happens on a feature branch and goes to `dev` by pull request. CI runs the type check, lint, tests, build and `npm audit`. When those pass on `dev`, a workflow merges `dev` into `main`, and Vercel deploys `main`.
 
-- **Design Philosophy**: Minimal brutalist inspired by Linear.app/Stripe
-- **Single Page**: Smooth scroll sections (Hero → Experience → Projects → Contact)
-- **Core Web Vitals**: LCP <1.5s, CLS <0.1, FID <100ms
-- **Quality Focus**: Max 4 projects with metrics and live demos
-- **Resume Strategy**: Interactive web view + native PDF export
+## Decisions
 
-## Deployment & Monitoring
-
-### Production URLs
-- **Production**: [willchennn.com](https://willchennn.com)
-- **Staging**: [staging-willchenn.vercel.app](https://staging-willchenn.vercel.app)
-- **Preview**: Auto-generated for every PR
-
-### CI/CD Pipeline
-- ✅ **Automated Testing**: 68 tests with 95%+ coverage
-- ✅ **Performance Audits**: Lighthouse CI with 90+ scores
-- ✅ **Security Scanning**: npm audit + dependency checks  
-- ✅ **Type Safety**: TypeScript strict mode compliance
-- ✅ **Zero-Downtime Deploys**: Vercel with instant rollbacks
-
-### Development Workflow
-```bash
-# Feature development
-git checkout -b feat/new-feature    # → Creates preview deployment on PR
-git push origin feat/new-feature
-
-# Staging deployment  
-git checkout dev                    # → Auto-deploys to staging
-git merge feat/new-feature
-git push origin dev
-
-# Production deployment
-git checkout main                   # → Auto-deploys to production  
-git merge dev
-git push origin main
-```
-
-## Links
-
-- **Live Site**: [willchennn.com](https://willchennn.com)
-- **Deployment Setup**: [Guide](.github/DEPLOYMENT_SETUP.md)
-- **Architecture**: [ADR Documents](docs/adr/)
-- **Performance**: [Lighthouse Reports](https://github.com/smallchungus/PortfolioWebsite/actions)
+The reasoning behind the design is in [docs/adr](docs/adr). [ADR-017](docs/adr/ADR-017-recruiter-first-layout-and-content-sources.md) covers the current layout and where each piece of content comes from. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) is the short version.

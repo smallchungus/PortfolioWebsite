@@ -1,4 +1,4 @@
-# ADR-003: Tech Stack for 2025 Portfolio
+# ADR-009: Tech Stack for 2025 Portfolio
 
 ## Status
 Accepted
