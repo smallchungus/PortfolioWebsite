@@ -50,6 +50,8 @@ export const ProjectSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
+  // Where it was built, for work done on the job (e.g. the employer).
+  context: z.string().optional(),
   technologies: z.array(z.string()),
   impact: z.string().optional(),
   links: z

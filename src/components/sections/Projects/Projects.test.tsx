@@ -32,6 +32,22 @@ describe('Projects', () => {
     expect(card(withImpact.id)).toHaveTextContent(firstLine)
   })
 
+  it('says where a work project was built', () => {
+    render(<Projects />)
+    const work = projects.filter((p) => p.context)
+    expect(work.length).toBeGreaterThan(0)
+    for (const project of work) {
+      expect(card(project.id)).toHaveTextContent(project.context!)
+    }
+  })
+
+  it('leaves out the link row when a project has no links', () => {
+    render(<Projects />)
+    const unlinked = projects.find((p) => !p.links)!
+    expect(within(card(unlinked.id)).queryAllByRole('link')).toHaveLength(0)
+    expect(card(unlinked.id).querySelector('[data-testid="project-links"]')).toBeNull()
+  })
+
   it('shows a screenshot when a project has one', () => {
     render(<Projects />)
     const withImage = projects.find((p) => p.image)!
