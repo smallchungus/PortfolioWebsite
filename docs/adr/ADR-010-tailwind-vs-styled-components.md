@@ -1,4 +1,4 @@
-# ADR-004: Tailwind CSS vs Styled Components
+# ADR-010: Tailwind CSS vs Styled Components
 
 ## Status
 Accepted
