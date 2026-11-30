@@ -56,7 +56,6 @@ export const ProjectSchema = z.object({
     .object({
       github: z.string().url().optional(),
       live: z.string().url().optional(),
-      contract: z.string().url().optional(),
       writeup: z.string().optional()
     })
     .optional(),

@@ -1,4 +1,4 @@
-# ADR-002: TypeScript over JavaScript
+# ADR-008: TypeScript over JavaScript
 
 ## Status
 Accepted

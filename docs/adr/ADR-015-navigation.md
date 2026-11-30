@@ -1,4 +1,4 @@
-# ADR-008: Sticky Navigation Implementation
+# ADR-015: Sticky Navigation Implementation
 
 **Date**: 2025-01-09
 **Status**: Accepted
@@ -18,7 +18,7 @@ Implement sticky navigation with:
 Key features:
 - Scroll spy: Detects active section based on viewport position
 - Logo with scroll-to-top functionality
-- NavItems for About, Projects, Contact sections
+- NavItems for About, Projects, Contact sections (now Experience, Projects, Skills, Contact plus a Resume button and a mobile menu; see ADR-017)
 - Dark mode support consistent with theme system
 
 ## Alternatives Considered

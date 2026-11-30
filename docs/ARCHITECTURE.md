@@ -1,68 +1,53 @@
 # Project Architecture
 
 ## Overview
-Portfolio website built with React, TypeScript, and Tailwind CSS following FAANG development standards.
+
+A single prerendered page built with React, TypeScript and Tailwind CSS, deployed on Vercel. Most content is parsed from a LaTeX resume kept in a separate repo.
+
+## Content flow
+
+- **Resume repo push** sends a `repository_dispatch` to this repo.
+- **Sync from Resume** parses `main.tex` and rewrites a Notion database. It stops if it parses no bullets or no role.
+- **Sync Resume PDF** compiles the PDF and commits it to `public/`.
+- **Build** reads Notion, validates with zod, and falls back to committed content if validation fails or credentials are missing.
+- **Prerender** renders the app to static HTML after the build; the browser hydrates it.
+- **Projects** skip all of this: they are curated in `src/content/projects.ts`.
 
 ## Structure
-```
-src/
-├── components/     # React components
-│   ├── common/     # Shared components (Navigation, ThemeToggle)
-│   ├── sections/   # Page sections (Hero, About, Projects, Contact)
-│   └── ui/         # Design system components (Badge)
-├── hooks/          # Custom React hooks (useTypingAnimation, useTheme)
-├── lib/            # Utility functions and helpers
-├── types/          # TypeScript type definitions
-└── constants/      # App constants and configuration
-```
 
-## Component Guidelines
-- One component per file with colocated tests
-- Exported via index.ts barrel files
-- TypeScript for all new components
-- Test-Driven Development (TDD) approach
+- `src/components/sections`: Hero, Experience, Projects, Skills, Contact
+- `src/components/common`: Navigation, ThemeToggle, Favicon, ScrollProgress
+- `src/components/ui`: Section, TagList, ContactLinks, BulletedDescription, ContactForm, Reveal
+- `src/content`: synced content, fallback content, curated projects, site-only copy
+- `src/lib/notion`: content schema and the Notion-to-content transform
+- `src/hooks`: theme, scroll reveal, section title
+- `scripts`: resume parser, Notion sync, content fetch, prerender
+- `api/contact.ts`: contact form edge function (Resend)
+- `public/projects`: standalone project writeups
 
-## State Management
-- React hooks for local component state
-- Context API for theme state only
-- No external state management library
+## Component guidelines
 
-## Testing Strategy
-- TDD: Tests written before implementation
-- Vitest + React Testing Library
-- Target: 80%+ code coverage
-- Integration tests preferred over unit tests
+- One component per file with its test next to it
+- Sections share the `Section` wrapper: heading in a left rail, content on the right
+- Local state only; no state library and no context
 
-## Styling
-- Tailwind CSS with dark mode support
-- Responsive design (mobile-first)
-- CSS-in-JS avoided (performance)
+## Theme
 
-## Performance
-- Code splitting by route (future)
-- Lazy loading for images
-- Tree shaking enabled
-- Bundle analysis with Vite
+- The `dark` class on `<html>` is the source of truth
+- An inline script sets it before first paint: a stored choice wins, otherwise the system setting
+- Only an explicit toggle is stored
 
-## CI/CD Pipeline
-- **Flow**: feature → dev → main (auto-merge)
-- **Quality Gates**: Type check, lint, test, security audit, build
-- **Deployment**: Auto-deploy to Vercel on main
-- **Coverage**: Codecov integration with 80%+ target
+## Testing
 
-## Code Quality
-- ESLint + Prettier configuration
-- Pre-commit hooks for formatting
-- TypeScript strict mode enabled
-- Conventional commit messages
+- Vitest and React Testing Library, tests written before the code
+- Tests assert behaviour and content, not class names
+- The resume parser is tested against a trimmed copy of the real template
 
-## Deployment Flow
-```
-1. Push to dev branch
-2. CI runs all quality gates
-3. If all pass → auto-merge to main  
-4. Vercel deploys main → https://willchennn.com
-```
+## CI/CD
 
-## Architecture Decisions
-See `docs/adr/` for detailed architectural decisions and rationale.
+- **Flow**: feature branch, pull request to `dev`, auto-merge to `main`, Vercel deploy
+- **Gates**: type check, lint, tests, build, `npm audit` on production dependencies
+
+## Decisions
+
+See `docs/adr/` for the reasoning behind these choices. ADR-017 covers the current layout and content sources.

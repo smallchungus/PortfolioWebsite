@@ -1,4 +1,4 @@
-# ADR-005: Resume Delivery Method
+# ADR-011: Resume Delivery Method
 
 ## Status
 Accepted

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { ThemeToggle } from './ThemeToggle'
 
 // Mock localStorage
@@ -79,6 +80,14 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle />)
 
     expect(localStorageMock.setItem).not.toHaveBeenCalled()
+  })
+
+  it('prerenders the light-mode toggle whatever the visitor has stored', () => {
+    // Server HTML cannot know the visitor's theme; hydration must start from
+    // the same markup and switch afterwards.
+    localStorageMock.getItem.mockReturnValue('dark')
+
+    expect(renderToString(<ThemeToggle />)).toContain('Switch to dark mode')
   })
 
   it('restores theme from localStorage', () => {
