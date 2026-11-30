@@ -15,7 +15,7 @@ import { config } from 'dotenv'
 config({ path: '.env.local' })
 config({ path: '.env' })
 
-import { parseResumeTex } from './lib/parse-resume-tex.js'
+import { parseResumeTex, assertSyncable } from './lib/parse-resume-tex.js'
 import { replaceAllContent } from './lib/notion-sync.js'
 
 const DEFAULT_URL =
@@ -31,6 +31,7 @@ async function main() {
 
   const rows = parseResumeTex(tex)
   console.log(`Parsed ${rows.length} content rows`)
+  assertSyncable(rows) // before touching Notion: replaceAllContent archives everything first
 
   const { archived, created } = await replaceAllContent(rows)
   console.log(`Done. Archived ${archived}, created ${created}.`)

@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <!-- Apply the theme before first paint (same rule as src/hooks/useTheme.ts). -->
+    <script>
+      (function () {
+        var stored = localStorage.getItem('theme')
+        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,24 +23,24 @@
       rel="stylesheet"
     />
 
-    <title>Will Chen | Data Engineer & Software Engineer | AWS, Python, Go</title>
+    <title>Will Chen | Data Platform Engineer | AWS, Python, SQL</title>
     <meta
       name="description"
-      content="Will Chen — Data Engineer & Software Engineer in Newark, NJ. Production ETL pipelines on AWS. MS Analytics at Georgia Tech. NVIDIA Isaac Lab contributor."
+      content="Will Chen, Data Platform Engineer in Jersey City, NJ. Built and ran 150+ production AWS data pipelines for USDA. MS Analytics at Georgia Tech."
     />
     <meta name="author" content="Will Chen" />
     <meta
       name="keywords"
-      content="Will Chen, Data Engineer, Software Engineer, AWS Glue, ETL, Python, Go, React, TypeScript, Redshift, Kubernetes, Docker, Datadog, Newark NJ, Georgia Tech, NVIDIA Isaac Lab, portfolio"
+      content="Will Chen, Data Platform Engineer, Data Engineer, AWS Glue, Athena, ETL, Python, SQL, Kafka, Terraform, FastAPI, Redshift, Datadog, Jersey City NJ, Georgia Tech, portfolio"
     />
     <link rel="canonical" href="https://willchennn.com" />
 
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Will Chen | Data Engineer & Software Engineer" />
+    <meta property="og:title" content="Will Chen | Data Platform Engineer" />
     <meta
       property="og:description"
-      content="Data Engineer building production ETL pipelines on AWS. MS Analytics student at Georgia Tech. Open-source contributor to NVIDIA Isaac Lab."
+      content="Data Platform Engineer. Built and ran 150+ production AWS data pipelines for USDA. MS Analytics student at Georgia Tech. Open to new roles."
     />
     <meta property="og:image" content="https://willchennn.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -42,10 +51,10 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Will Chen | Data Engineer & Software Engineer" />
+    <meta name="twitter:title" content="Will Chen | Data Platform Engineer" />
     <meta
       name="twitter:description"
-      content="Data Engineer building production ETL pipelines on AWS. MS Analytics student at Georgia Tech. Open-source contributor to NVIDIA Isaac Lab."
+      content="Data Platform Engineer. Built and ran 150+ production AWS data pipelines for USDA. MS Analytics student at Georgia Tech. Open to new roles."
     />
     <meta name="twitter:image" content="https://willchennn.com/og-image.png" />
 
@@ -58,12 +67,12 @@
         "alternateName": "William Chen",
         "url": "https://willchennn.com",
         "image": "https://willchennn.com/og-image.png",
-        "jobTitle": "Data Engineer",
-        "description": "Data Engineer and Software Engineer building production ETL pipelines on AWS. MS Analytics student at Georgia Tech.",
+        "jobTitle": "Data Platform Engineer",
+        "description": "Data Platform Engineer who built and ran 150+ production AWS data pipelines for USDA. MS Analytics student at Georgia Tech.",
         "email": "mailto:wchen1396@gmail.com",
         "address": {
           "@type": "PostalAddress",
-          "addressLocality": "Newark",
+          "addressLocality": "Jersey City",
           "addressRegion": "NJ",
           "addressCountry": "US"
         },
@@ -80,19 +89,19 @@
           }
         ],
         "knowsAbout": [
+          "Data Platform Engineering",
           "Data Engineering",
           "ETL Pipelines",
           "AWS Glue",
           "AWS Lambda",
           "Step Functions",
+          "Amazon Athena",
           "Amazon Redshift",
+          "Apache Kafka",
+          "Terraform",
           "Python",
-          "Go",
           "SQL",
-          "Docker",
-          "Kubernetes",
-          "React",
-          "TypeScript"
+          "Go"
         ],
         "sameAs": [
           "https://github.com/smallchungus",

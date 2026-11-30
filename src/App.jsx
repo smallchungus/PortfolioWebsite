@@ -4,14 +4,16 @@ import { Navigation } from "./components/common/Navigation";
 import { Favicon } from "./components/common/Favicon";
 import { ScrollProgress } from "./components/common/ScrollProgress";
 import { Hero } from "./components/sections/Hero";
-import { About } from "./components/sections/About";
+import { Experience } from "./components/sections/Experience";
 import { Projects } from "./components/sections/Projects";
+import { Skills } from "./components/sections/Skills";
 import { Contact } from "./components/sections/Contact";
 import { useSectionTitle } from "./hooks/useSectionTitle";
 
 const SECTION_TITLES = [
-  { id: "about", title: "About" },
-  { id: "projects", title: "Featured Projects" },
+  { id: "experience", title: "Experience" },
+  { id: "projects", title: "Projects" },
+  { id: "skills", title: "Skills & Education" },
   { id: "contact", title: "Contact" },
 ];
 
@@ -22,15 +24,14 @@ const App = () => {
     <>
       <Favicon />
       <ScrollProgress />
-      <div className="min-h-screen bg-white dark:bg-gray-900">
-        <Navigation />
-        <main className="bg-white dark:bg-gray-900 min-h-screen" role="main">
-          <Hero />
-          <About />
-          <Projects />
-          <Contact />
-        </main>
-      </div>
+      <Navigation />
+      <main>
+        <Hero />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Contact />
+      </main>
       <SpeedInsights />
       <Analytics />
     </>

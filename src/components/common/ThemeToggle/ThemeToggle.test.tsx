@@ -34,7 +34,6 @@ describe('ThemeToggle', () => {
     render(<ThemeToggle />)
     
     expect(document.documentElement).not.toHaveClass('dark')
-    expect(localStorageMock.setItem).toHaveBeenCalledWith('theme', 'light')
   })
 
   it('toggles to dark mode when clicked', () => {
@@ -61,6 +60,25 @@ describe('ThemeToggle', () => {
     fireEvent.click(toggleAfterClick)
     expect(document.documentElement).not.toHaveClass('dark')
     expect(localStorageMock.setItem).toHaveBeenCalledWith('theme', 'light')
+  })
+
+  it('follows the system dark preference when the visitor has not chosen', () => {
+    localStorageMock.getItem.mockReturnValue(null)
+    vi.mocked(window.matchMedia).mockImplementationOnce(
+      (query) => ({ matches: query.includes('dark'), media: query }) as MediaQueryList
+    )
+
+    render(<ThemeToggle />)
+
+    expect(document.documentElement).toHaveClass('dark')
+  })
+
+  it('does not pin a theme until the visitor picks one', () => {
+    localStorageMock.getItem.mockReturnValue(null)
+
+    render(<ThemeToggle />)
+
+    expect(localStorageMock.setItem).not.toHaveBeenCalled()
   })
 
   it('restores theme from localStorage', () => {

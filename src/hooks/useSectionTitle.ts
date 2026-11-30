@@ -5,7 +5,7 @@ interface SectionTitleConfig {
   title: string
 }
 
-const BASE_TITLE = 'Will Chen | Data Engineer & Software Engineer'
+const BASE_TITLE = 'Will Chen | Data Platform Engineer'
 
 /**
  * Updates document.title based on which section is most visible in the viewport.

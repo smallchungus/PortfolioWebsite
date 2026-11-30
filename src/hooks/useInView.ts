@@ -7,7 +7,7 @@ interface UseInViewOptions {
 }
 
 export function useInView<T extends HTMLElement>({
-  threshold = 0.15,
+  threshold = 0, // any pixel: a ratio is unreachable for blocks taller than the viewport
   rootMargin = '0px 0px -60px 0px',
   once = true
 }: UseInViewOptions = {}) {

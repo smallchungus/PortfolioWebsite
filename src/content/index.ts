@@ -22,11 +22,15 @@ export const portfolioContent = content
 export const siteConfig = content.siteConfig
 export const contactInfo = content.contact
 export const skills = content.skills
-export const projects = content.projects
 export const experience = content.experience
 export const education = content.education
 export const heroContent = content.hero
 export { RESUME_PATH } from '@/constants'
+export { projects } from './projects'
+
+// Site-only copy: not on the resume, so not synced.
+export const AVAILABILITY = 'Open to data platform and data engineering roles'
+export const WORK_AUTHORIZATION = 'U.S. citizen, no sponsorship needed'
 
 // Re-export types
 export type {
