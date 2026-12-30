@@ -5,6 +5,7 @@ on:
     branches: [main, dev, feat/*]
   pull_request:
     branches: [main, dev]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: write
@@ -157,3 +158,29 @@ jobs:
           echo "🎉 All quality checks passed on main!"
           echo "🚀 Vercel will auto-deploy to: https://willchennn.com"
           echo "📊 View deployment status at: https://vercel.com/dashboard"
+
+  # Merges the pull request once everything above has passed.
+  # Never for forks (anyone can open one), drafts, or a pull request into another branch.
+  merge:
+    needs: [test-and-build, security]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.html_url }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Merge
+        run: |
+          for i in 1 2 3 4 5; do   # GitHub refuses while another merge is going through
+            gh pr merge "$PR" --merge --match-head-commit "$SHA" && exit 0
+            sleep 10
+          done
+          exit 1
